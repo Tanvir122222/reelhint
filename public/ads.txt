@@ -1,0 +1,3 @@
+# ads.txt for ReelHint
+# After Adsterra approves your site, paste the exact lines from
+# Adsterra Dashboard → Websites → ads.txt here, then redeploy.
