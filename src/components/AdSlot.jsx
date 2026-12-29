@@ -54,6 +54,7 @@ function NativeAd() {
     if (!wrapper || !scriptUrl || !containerId) return undefined;
     const script = document.createElement('script');
     script.async = true;
+    script.setAttribute('fetchpriority', 'high');
     script.setAttribute('data-cfasync', 'false');
     script.setAttribute('data-reelhint-page-ad', 'native');
     script.src = scriptUrl;

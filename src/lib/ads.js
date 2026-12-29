@@ -28,9 +28,9 @@ export const adConfig = {
 };
 
 const SAFE_BANNER_KEY = /^[A-Za-z0-9_-]{6,}$/;
-// Adsterra's iframe-banner loader (the bicea.org/22/... path returned 404 for
-// these keys; the standard highperformanceformat.com loader serves them).
-const INVOKE_BASE = 'https://www.highperformanceformat.com';
+// Adsterra's iframe-banner loader URL from the unit codes (the loader reads the
+// global `atOptions` set below and renders the ad inside the container).
+const INVOKE_BASE = 'https://bicea.org/22';
 
 export function validBannerKey(key) {
   return SAFE_BANNER_KEY.test(key || '') ? key : '';
@@ -128,7 +128,7 @@ export function enqueueBanner(container, key, width, height) {
           loader.async = true;
           loader.setAttribute('data-cfasync', 'false');
           loader.setAttribute('data-reelhint-banner', safeKey);
-          loader.src = `${INVOKE_BASE}/${encodeURIComponent(safeKey)}/invoke.js`;
+          loader.src = `${INVOKE_BASE}/${encodeURIComponent(safeKey)}`;
 
           let settled = false;
           const finish = () => {
