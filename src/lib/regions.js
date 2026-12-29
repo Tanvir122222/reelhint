@@ -5,9 +5,7 @@ export const REGIONS = [
   { code: 'IE', name: 'Ireland', flag: '🇮🇪' },
   { code: 'AU', name: 'Australia', flag: '🇦🇺' },
   { code: 'NZ', name: 'New Zealand', flag: '🇳🇿' },
-  { code: 'IN', name: 'India', flag: '🇮🇳' },
   { code: 'PK', name: 'Pakistan', flag: '🇵🇰' },
-  { code: 'BD', name: 'Bangladesh', flag: '🇧🇩' },
   { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪' },
   { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦' },
   { code: 'SG', name: 'Singapore', flag: '🇸🇬' },
@@ -42,15 +40,9 @@ export function defaultRegion() {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved && REGION_CODES.has(saved)) return saved;
   } catch {
-    // localStorage can be blocked; fall through to the locale.
+    // localStorage can be blocked; fall back to the default region.
   }
-
-  const locales = [navigator.language, ...(navigator.languages || [])];
-  for (const locale of locales) {
-    const parts = String(locale || '').split('-');
-    const region = parts.find((part) => part.length === 2)?.toUpperCase();
-    if (region && REGION_CODES.has(region)) return region;
-  }
+  // Default to the United States; visitors can still switch from the header picker.
   return 'US';
 }
 
