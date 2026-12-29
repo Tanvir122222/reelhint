@@ -1,9 +1,9 @@
 /**
- * Adsterra configuration.
+ * Ad network configuration.
  *
- * Ad keys are public identifiers that ship to the browser, so they are read from
- * Vite env vars at build time. Slots only render when a real key is configured;
- * otherwise they render nothing, so there are no empty ad boxes or prompts.
+ * Keys below are public identifiers (they ship to the browser) taken from the
+ * site's ad-unit codes. Each can still be overridden with a Vite env var at
+ * build time. Popunder and social-bar scripts are loaded directly in index.html.
  */
 
 function env(value) {
@@ -11,12 +11,19 @@ function env(value) {
 }
 
 export const adConfig = {
-  bannerKey: env(import.meta.env.VITE_ADSTERRA_BANNER_KEY),
-  leaderboardKey: env(import.meta.env.VITE_ADSTERRA_LEADERBOARD_KEY),
-  nativeScriptUrl: env(import.meta.env.VITE_ADSTERRA_NATIVE_SCRIPT_URL),
-  nativeContainerId: env(import.meta.env.VITE_ADSTERRA_NATIVE_CONTAINER_ID),
+  bannerKey: env(import.meta.env.VITE_ADSTERRA_BANNER_KEY) || '45fb5122a3f44141db392c88b375f298',
+  leaderboardKey:
+    env(import.meta.env.VITE_ADSTERRA_LEADERBOARD_KEY) || '740cfa9992bc1a8dc079aaa79d77ac8f',
+  nativeScriptUrl:
+    env(import.meta.env.VITE_ADSTERRA_NATIVE_SCRIPT_URL) ||
+    'https://bicea.org/21/344a5358b0753b697ea074165c3cd233',
+  nativeContainerId:
+    env(import.meta.env.VITE_ADSTERRA_NATIVE_CONTAINER_ID) ||
+    'container-344a5358b0753b697ea074165c3cd233',
   socialBarUrl: env(import.meta.env.VITE_ADSTERRA_SOCIAL_BAR_URL),
   popunderUrl: env(import.meta.env.VITE_ADSTERRA_POPUNDER_URL),
+  directLinkUrl:
+    env(import.meta.env.VITE_ADSTERRA_DIRECT_LINK_URL) || 'https://arwf.org/4/f7fe51ceaf4fc250a1cd352cb154703b',
 };
 
 const SAFE_BANNER_KEY = /^[A-Za-z0-9_-]{6,}$/;
@@ -40,9 +47,7 @@ export function hasAnyAdUnit() {
   return Boolean(
     validBannerKey(adConfig.bannerKey) ||
       validBannerKey(adConfig.leaderboardKey) ||
-      (validHttpUrl(adConfig.nativeScriptUrl) && adConfig.nativeContainerId) ||
-      validHttpUrl(adConfig.socialBarUrl) ||
-      validHttpUrl(adConfig.popunderUrl),
+      (validHttpUrl(adConfig.nativeScriptUrl) && adConfig.nativeContainerId),
   );
 }
 
@@ -56,7 +61,7 @@ export function bannerSrcDoc(key, width, height) {
     width,
     params: {},
   });
-  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script type="text/javascript">atOptions = ${options};</script><script type="text/javascript" src="https://www.highperformanceformat.com/${encodeURIComponent(safeKey)}/invoke.js"></script></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script type="text/javascript">atOptions = ${options};</script><script data-cfasync="false" type="text/javascript" src="https://bicea.org/22/${encodeURIComponent(safeKey)}/invoke.js"></script></body></html>`;
 }
 
 function injectScriptOnce(id, url) {
@@ -69,13 +74,13 @@ function injectScriptOnce(id, url) {
   document.body.appendChild(script);
 }
 
-/** Site-wide ad scripts, injected once when real script URLs are configured. */
+/** Optional site-wide scripts (popunder/social bar are already in index.html). */
 export function loadSiteAdScripts() {
   if (typeof document === 'undefined') return;
   const socialUrl = validHttpUrl(adConfig.socialBarUrl);
   const popunderUrl = validHttpUrl(adConfig.popunderUrl);
-  if (socialUrl) injectScriptOnce('adsterra-social-bar', socialUrl);
-  if (popunderUrl) injectScriptOnce('adsterra-popunder', popunderUrl);
+  if (socialUrl) injectScriptOnce('adsterra-social-bar-extra', socialUrl);
+  if (popunderUrl) injectScriptOnce('adsterra-popunder-extra', popunderUrl);
 }
 
 /** Per-page scripts should be torn down on client-side navigation. */
