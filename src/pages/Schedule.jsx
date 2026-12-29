@@ -189,6 +189,7 @@ function AnimeScheduleView() {
       )}
 
       <AdSlot type="responsive" className="schedule-ad" />
+      <AdSlot type="direct" className="schedule-ad" />
 
       <Note>
         Air times come directly from AniList and are converted to your device&apos;s timezone. Broadcasters can
@@ -321,6 +322,7 @@ function MovieScheduleView() {
       </div>
 
       <AdSlot type="responsive" className="schedule-ad" />
+      <AdSlot type="direct" className="schedule-ad" />
 
       <div className="schedule-subsection">
         <div className="subsection-head">

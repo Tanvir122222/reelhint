@@ -115,8 +115,14 @@ export default function AdSlot({ type = 'responsive', className = '' }) {
     return (
       <aside className={`ad-slot ad-slot-direct ${className}`.trim()} aria-label="Sponsored">
         <span className="ad-label">Sponsored</span>
-        <a className="ad-direct-link" href={href} target="_blank" rel="sponsored noopener noreferrer">
-          Open today&rsquo;s sponsored offer <span aria-hidden="true">&rarr;</span>
+        <a className="ad-direct-card" href={href} target="_blank" rel="sponsored noopener noreferrer">
+          <span className="ad-direct-copy">
+            <strong>Today&rsquo;s sponsored offer</strong>
+            <span>Hand-picked promotion from our sponsor.</span>
+          </span>
+          <span className="ad-direct-cta">
+            Open offer <span aria-hidden="true">&rarr;</span>
+          </span>
         </a>
       </aside>
     );

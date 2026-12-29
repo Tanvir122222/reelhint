@@ -255,6 +255,7 @@ export default function MovieDetail() {
           </section>
 
           <AdSlot type="responsive" className="detail-ad" />
+          <AdSlot type="direct" className="detail-ad" />
 
           <section className="detail-section">
             <div className="detail-section-head">

@@ -134,6 +134,7 @@ export default function Anime() {
         </div>
 
         <AdSlot type="responsive" className="page-ad" />
+        <AdSlot type="direct" className="page-ad" />
 
         <section
           id="anime-panel"

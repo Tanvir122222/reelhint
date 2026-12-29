@@ -357,6 +357,7 @@ export default function AnimeDetail() {
           <AiringSchedulePanel anime={anime} />
 
           <AdSlot type="responsive" className="detail-ad" />
+          <AdSlot type="direct" className="detail-ad" />
 
           <section className="detail-section" id="official-streaming">
             <div className="detail-section-head">

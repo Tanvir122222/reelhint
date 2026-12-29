@@ -165,6 +165,7 @@ export default function Movies() {
         </div>
 
         <AdSlot type="responsive" className="page-ad" />
+        <AdSlot type="direct" className="page-ad" />
 
         <section
           id="movies-panel"
