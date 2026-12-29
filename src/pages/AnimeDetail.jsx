@@ -191,12 +191,18 @@ export default function AnimeDetail() {
   }
 
   if (query.error || !anime) {
+    const missing = /could not (?:find|be found)|not found/i.test(query.error?.message || '');
     return (
       <div className="page-shell">
         <div className="container">
           <ErrorState
-            message={query.error?.message || 'We could not find that anime.'}
-            onRetry={query.reload}
+            title={missing ? 'We couldn\u2019t find that anime' : undefined}
+            message={
+              missing
+                ? 'This anime isn\u2019t listed on AniList, or the link is wrong. Try searching for it instead.'
+                : query.error?.message || 'We could not find that anime.'
+            }
+            onRetry={missing ? undefined : query.reload}
           />
           <div className="center-actions">
             <Link to="/anime" className="btn btn-ghost">
@@ -222,12 +228,12 @@ export default function AnimeDetail() {
   const studios = (anime.studios?.nodes || []).map((studio) => studio.name).join(', ');
 
   const relations = (anime.relations?.edges || [])
-    .filter((edge) => edge.node?.type === 'ANIME' && edge.node?.id !== anime.id)
+    .filter((edge) => edge.node?.type === 'ANIME' && !edge.node?.isAdult && edge.node?.id !== anime.id)
     .slice(0, 10);
 
   const recommendations = (anime.recommendations?.nodes || [])
     .map((node) => node.mediaRecommendation)
-    .filter((item) => item && item.type === 'ANIME' && item.id !== anime.id)
+    .filter((item) => item && item.type === 'ANIME' && !item.isAdult && item.id !== anime.id)
     .slice(0, 12);
 
   const infoRows = [

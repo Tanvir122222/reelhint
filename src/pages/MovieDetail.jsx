@@ -109,12 +109,18 @@ export default function MovieDetail() {
   }
 
   if (query.error || !movie) {
+    const missing = /could not (?:find|be found)|not found/i.test(query.error?.message || '');
     return (
       <div className="page-shell">
         <div className="container">
           <ErrorState
-            message={query.error?.message || 'We could not find that movie.'}
-            onRetry={query.reload}
+            title={missing ? 'We couldn\u2019t find that movie' : undefined}
+            message={
+              missing
+                ? 'This movie isn\u2019t in TMDB\u2019s catalogue. It may have been removed, or the link could be wrong.'
+                : query.error?.message || 'We could not find that movie.'
+            }
+            onRetry={missing ? undefined : query.reload}
           />
           <div className="center-actions">
             <Link to="/movies" className="btn btn-ghost">

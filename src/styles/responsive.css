@@ -2,16 +2,6 @@
    Responsive rules
    ========================================================================== */
 
-@media (min-width: 800px) {
-  .ad-desktop {
-    display: flex;
-  }
-
-  .ad-mobile {
-    display: none;
-  }
-}
-
 @media (max-width: 1180px) {
   .header-search {
     display: none;
@@ -204,14 +194,6 @@
   .prose-cta,
   .roadmap-banner {
     padding: 24px 20px;
-  }
-
-  .cookie-inner {
-    align-items: stretch;
-  }
-
-  .cookie-actions {
-    width: 100%;
   }
 
   .schedule-row {
@@ -495,20 +477,8 @@
     font-size: 1.42rem;
   }
 
-  .cookie-actions .btn {
-    flex: 1;
-  }
-
-  .cookie-close {
-    flex: none;
-  }
-
   .error-state .btn {
     margin-left: 44px;
-  }
-
-  .ad-placeholder {
-    --ad-h: 90px;
   }
 }
 

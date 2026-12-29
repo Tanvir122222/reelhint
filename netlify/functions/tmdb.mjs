@@ -75,17 +75,22 @@ export default async (req) => {
 
     if (!upstream.ok) {
       let message = 'Movie data is temporarily unavailable. Please try again.';
-      try {
-        const parsed = JSON.parse(body);
-        if (upstream.status === 429) {
-          message = 'Movie data is getting a lot of requests right now. Please try again shortly.';
-        } else if (parsed.status_message) {
-          message = parsed.status_message;
+      if (upstream.status === 404) {
+        message = 'We could not find that movie.';
+      } else {
+        try {
+          const parsed = JSON.parse(body);
+          if (upstream.status === 429) {
+            message = 'Movie data is getting a lot of requests right now. Please try again shortly.';
+          } else if (parsed.status_message) {
+            message = parsed.status_message;
+          }
+        } catch {
+          // Keep the generic message when the upstream body is not JSON.
         }
-      } catch {
-        // Keep the generic message when the upstream body is not JSON.
       }
-      return json({ error: message }, upstream.status === 429 ? 429 : 502);
+      const status = upstream.status === 429 ? 429 : upstream.status === 404 ? 404 : 502;
+      return json({ error: message }, status);
     }
 
     // Let Netlify's CDN absorb repeat traffic; data still refreshes every few minutes.

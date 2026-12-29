@@ -70,11 +70,21 @@ export function useNow(intervalMs = 1000) {
 /** Sets the document title for the current page. */
 export function useDocumentTitle(title) {
   useEffect(() => {
-    const previous = document.title;
-    document.title = title ? `${title} · ReelHint` : 'ReelHint';
-    return () => {
-      document.title = previous;
+    const fullTitle = title ? `${title} · ReelHint` : 'ReelHint';
+    const node = document.querySelector('title');
+    if (!node) {
+      document.title = fullTitle;
+      return undefined;
+    }
+    const apply = () => {
+      if (node.textContent !== fullTitle) node.textContent = fullTitle;
     };
+    apply();
+    // Some third-party ad scripts rewrite the tab title with clickbait text;
+    // keep the page's real title authoritative.
+    const observer = new MutationObserver(apply);
+    observer.observe(node, { childList: true, characterData: true, subtree: true });
+    return () => observer.disconnect();
   }, [title]);
 }
 
@@ -88,6 +98,25 @@ export function useScrollLock(locked) {
       document.body.style.overflow = previous;
     };
   }, [locked]);
+}
+
+/** Tracks a CSS media query, e.g. "(min-width: 800px)". */
+export function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia(query).matches;
+  });
+
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const mql = window.matchMedia(query);
+    const onChange = (event) => setMatches(event.matches);
+    setMatches(mql.matches);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, [query]);
+
+  return matches;
 }
 
 /** Escape-key handler for dialogs. */

@@ -80,6 +80,9 @@ export function searchMovies(query, region) {
 }
 
 export function getMovieDetails(id) {
+  if (!/^\d+$/.test(String(id ?? ''))) {
+    return Promise.reject(new Error('We could not find that movie.'));
+  }
   return tmdbGet(
     `/movie/${id}`,
     {
@@ -96,6 +99,7 @@ export function getMovieDetails(id) {
 const ANIME_CARD_FIELDS = `
   id
   type
+  isAdult
   title { romaji english native userPreferred }
   coverImage { extraLarge large color }
   format
@@ -177,6 +181,7 @@ const QUERY_DETAIL = `
     Media(id: $id, type: ANIME) {
       id
       type
+      isAdult
       title { romaji english native userPreferred }
       description(asHtml: false)
       bannerImage
@@ -229,6 +234,9 @@ async function anilistRequest(query, variables = {}, ttlMs = TTL.list, cacheSuff
       if (response.status === 429) {
         throw new Error('The anime schedule service is busy right now. Please try again in a minute.');
       }
+      if (response.status === 404) {
+        throw new Error('We could not find that anime.');
+      }
       throw new Error(payload?.errors?.[0]?.message || 'Anime data is temporarily unavailable. Please try again.');
     }
     return payload.data;
@@ -263,9 +271,16 @@ export function searchAnime(query) {
 }
 
 export function getAnimeDetails(id) {
+  const numericId = Number(id);
+  if (!/^\d+$/.test(String(id ?? '')) || !Number.isSafeInteger(numericId) || numericId <= 0) {
+    return Promise.reject(new Error('We could not find that anime.'));
+  }
   // Cached for a few minutes so the page's background refresh picks up newly
   // published episodes without re-querying AniList on every visit.
-  return anilistRequest(QUERY_DETAIL, { id: Number(id) }, TTL.list, 'detail').then((data) => data.Media);
+  return anilistRequest(QUERY_DETAIL, { id: numericId }, TTL.list, 'detail').then((data) => {
+    if (!data.Media || data.Media.isAdult) throw new Error('We could not find that anime.');
+    return data.Media;
+  });
 }
 
 /**

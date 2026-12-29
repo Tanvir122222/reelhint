@@ -82,6 +82,8 @@ function SearchDiscovery({ onPick }) {
         )}
       </section>
 
+      <AdSlot type="responsive" className="search-ad" />
+
       <section className="search-section" aria-labelledby="search-trending-anime">
         <div className="section-head">
           <div className="section-head-copy">

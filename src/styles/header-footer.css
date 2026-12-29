@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Header, mobile menu, footer, cookie banner, ad slots
+   Header, mobile menu, footer, ad slots
    ========================================================================== */
 
 .site-header {
@@ -317,78 +317,6 @@
   font-size: 0.73rem;
 }
 
-/* ----------------------------- cookie banner ----------------------------- */
-
-.cookie-banner {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 200;
-  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(255, 200, 87, 0.25);
-  background: rgba(8, 11, 19, 0.94);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.45);
-  animation: slideUp 0.3s ease;
-}
-
-.cookie-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px 22px;
-  width: min(100%, var(--container));
-  margin: 0 auto;
-}
-
-.cookie-copy {
-  flex: 1;
-  min-width: 250px;
-  max-width: 820px;
-}
-
-.cookie-eyebrow {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--gold);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.cookie-copy p {
-  margin: 0;
-  color: #c8cdd9;
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-
-.cookie-copy strong {
-  color: var(--text);
-}
-
-.cookie-copy a {
-  color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.cookie-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.cookie-close {
-  width: 34px;
-  height: 34px;
-}
-
 /* ------------------------------- ad slots ------------------------------- */
 
 .ad-slot {
@@ -417,28 +345,23 @@
   text-transform: uppercase;
 }
 
-.ad-frame {
+.ad-unit,
+.ad-banner-holder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.ad-unit {
+  min-height: var(--ad-h, 90px);
+}
+
+.ad-banner-holder iframe {
   display: block;
   max-width: 100%;
   border: 0;
   background: transparent;
-}
-
-.ad-responsive {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-}
-
-.ad-desktop {
-  display: none;
-  justify-content: center;
-}
-
-.ad-mobile,
-.ad-banner-inline {
-  display: flex;
-  justify-content: center;
 }
 
 .ad-native {
@@ -453,46 +376,28 @@
   max-width: 100%;
 }
 
-.ad-placeholder {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+.ad-direct-link {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: min(100%, var(--ad-w, 640px));
-  min-height: var(--ad-h, 100px);
-  padding: 20px 18px 14px;
-  border: 1px dashed rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.022);
-  color: var(--muted);
-  font-size: 0.74rem;
-  text-align: center;
-}
-
-.ad-slot-banner .ad-placeholder {
-  --ad-h: 250px;
-}
-
-.ad-placeholder-tag {
-  position: absolute;
-  top: 8px;
-  left: 12px;
-  color: #5f667b;
-  font-size: 0.56rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.ad-placeholder strong {
-  color: var(--text-soft);
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 200, 87, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 200, 87, 0.07);
+  color: var(--gold);
   font-size: 0.82rem;
   font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.ad-placeholder span:last-child {
-  color: #6f768a;
-  font-size: 0.7rem;
-  line-height: 1.45;
+.ad-direct-link:hover {
+  border-color: rgba(255, 200, 87, 0.55);
+  background: rgba(255, 200, 87, 0.14);
+  transform: translateY(-1px);
+}
+
+.ad-direct-link span[aria-hidden='true'] {
+  font-size: 0.95rem;
+  line-height: 1;
 }

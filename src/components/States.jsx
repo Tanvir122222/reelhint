@@ -1,13 +1,13 @@
 import { IconFilm, IconInfo } from './Icons.jsx';
 
-export function ErrorState({ message, onRetry, compact = false }) {
+export function ErrorState({ title, message, onRetry, compact = false }) {
   return (
     <div className={`error-state${compact ? ' is-compact' : ''}`} role="alert">
       <div className="error-mark" aria-hidden="true">
         !
       </div>
       <div className="error-copy">
-        <strong>We couldn&apos;t load this real-time data</strong>
+        <strong>{title || 'We couldn\u2019t load this real-time data'}</strong>
         <p>{message || 'Something went wrong while contacting the data source.'}</p>
       </div>
       {onRetry && (

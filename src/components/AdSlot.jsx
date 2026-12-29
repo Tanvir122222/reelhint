@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useMediaQuery } from '../lib/hooks.js';
 import {
   adConfig,
-  bannerSrcDoc,
+  cleanupBanner,
+  enqueueBanner,
   loadSiteAdScripts,
   validBannerKey,
   validHttpUrl,
@@ -18,18 +20,26 @@ function keyFor(type) {
   return '';
 }
 
-function AdFrame({ adKey, width, height }) {
-  const srcDoc = useMemo(() => bannerSrcDoc(adKey, width, height), [adKey, width, height]);
+/** Directly injects an Adsterra iframe banner into the real page (no nested iframe). */
+function BannerUnit({ adKey, width, height }) {
+  const holderRef = useRef(null);
+
+  useEffect(() => {
+    const holder = holderRef.current;
+    if (!holder || !adKey) return undefined;
+    const cancel = enqueueBanner(holder, adKey, width, height);
+    return () => {
+      cancel();
+      cleanupBanner(holder);
+    };
+  }, [adKey, width, height]);
+
   return (
-    <iframe
-      className="ad-frame"
-      title="Advertisement"
-      width={width}
-      height={height}
-      srcDoc={srcDoc}
-      scrolling="no"
-      loading="lazy"
-      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
+    <div
+      ref={holderRef}
+      className="ad-banner-holder"
+      style={{ width, height, maxWidth: '100%' }}
+      aria-hidden="true"
     />
   );
 }
@@ -61,12 +71,28 @@ function NativeAd() {
   );
 }
 
+function BannerShell({ type, className, width, height, children }) {
+  return (
+    <aside
+      className={`ad-slot ad-slot-${type}${className ? ` ${className}` : ''}`}
+      aria-label="Advertisement"
+      style={{ '--ad-w': `${width}px`, '--ad-h': `${height}px` }}
+    >
+      <span className="ad-label">Advertisement</span>
+      <div className="ad-unit" style={{ width, height }}>
+        {children}
+      </div>
+    </aside>
+  );
+}
+
 /**
- * AdSlot renders real ad units once their keys are configured in the build
- * environment. When no keys are present (or in development) it renders
- * nothing at all, so visitors never see placeholder boxes or prompts.
+ * AdSlot renders real ad units. Each slot loads only its visible size; nothing
+ * is rendered for a slot that has no key configured.
  */
 export default function AdSlot({ type = 'responsive', className = '' }) {
+  const isDesktop = useMediaQuery('(min-width: 800px)');
+
   useEffect(() => {
     loadSiteAdScripts();
   }, []);
@@ -82,27 +108,28 @@ export default function AdSlot({ type = 'responsive', className = '' }) {
     );
   }
 
-  if (type === 'responsive') {
-    const leaderboardKey = keyFor('leaderboard');
-    const bannerKey = keyFor('banner');
-    if (!leaderboardKey && !bannerKey) return null;
-
+  if (type === 'direct') {
+    const href = validHttpUrl(adConfig.directLinkUrl);
+    if (!href) return null;
     return (
-      <aside className={`ad-slot ad-slot-responsive ${className}`.trim()} aria-label="Advertisement">
-        <span className="ad-label">Advertisement</span>
-        <div className="ad-responsive">
-          {leaderboardKey && (
-            <div className="ad-desktop">
-              <AdFrame adKey={leaderboardKey} width={728} height={90} />
-            </div>
-          )}
-          {bannerKey && (
-            <div className={leaderboardKey ? 'ad-mobile' : 'ad-banner-inline'}>
-              <AdFrame adKey={bannerKey} width={300} height={250} />
-            </div>
-          )}
-        </div>
+      <aside className={`ad-slot ad-slot-direct ${className}`.trim()} aria-label="Sponsored">
+        <span className="ad-label">Sponsored</span>
+        <a className="ad-direct-link" href={href} target="_blank" rel="sponsored noopener noreferrer">
+          Open today&rsquo;s sponsored offer <span aria-hidden="true">&rarr;</span>
+        </a>
       </aside>
+    );
+  }
+
+  if (type === 'responsive') {
+    const active = isDesktop ? 'leaderboard' : 'banner';
+    const adKey = keyFor(active);
+    if (!adKey) return null;
+    const size = SIZES[active];
+    return (
+      <BannerShell type="responsive" className={className} width={size.width} height={size.height}>
+        <BannerUnit key={active} adKey={adKey} width={size.width} height={size.height} />
+      </BannerShell>
     );
   }
 
@@ -112,9 +139,8 @@ export default function AdSlot({ type = 'responsive', className = '' }) {
   if (!adKey) return null;
 
   return (
-    <aside className={`ad-slot ad-slot-${type} ${className}`.trim()} aria-label="Advertisement">
-      <span className="ad-label">Advertisement</span>
-      <AdFrame adKey={adKey} width={size.width} height={size.height} />
-    </aside>
+    <BannerShell type={type} className={className} width={size.width} height={size.height}>
+      <BannerUnit adKey={adKey} width={size.width} height={size.height} />
+    </BannerShell>
   );
 }

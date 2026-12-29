@@ -188,6 +188,8 @@ function AnimeScheduleView() {
         </EmptyState>
       )}
 
+      <AdSlot type="responsive" className="schedule-ad" />
+
       <Note>
         Air times come directly from AniList and are converted to your device&apos;s timezone. Broadcasters can
         shift an episode at short notice — the schedule refreshes automatically, and the title page always has

@@ -187,6 +187,7 @@ export default function Home() {
         </Rail>
 
         <AdSlot type="native" className="home-ad" />
+        <AdSlot type="direct" className="home-ad" />
 
         <Rail
           eyebrow="Fan favourites"

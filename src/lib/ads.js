@@ -23,10 +23,14 @@ export const adConfig = {
   socialBarUrl: env(import.meta.env.VITE_ADSTERRA_SOCIAL_BAR_URL),
   popunderUrl: env(import.meta.env.VITE_ADSTERRA_POPUNDER_URL),
   directLinkUrl:
-    env(import.meta.env.VITE_ADSTERRA_DIRECT_LINK_URL) || 'https://arwf.org/4/f7fe51ceaf4fc250a1cd352cb154703b',
+    env(import.meta.env.VITE_ADSTERRA_DIRECT_LINK_URL) ||
+    'https://arwf.org/4/f7fe51ceaf4fc250a1cd352cb154703b',
 };
 
 const SAFE_BANNER_KEY = /^[A-Za-z0-9_-]{6,}$/;
+// Adsterra's iframe-banner loader (the bicea.org/22/... path returned 404 for
+// these keys; the standard highperformanceformat.com loader serves them).
+const INVOKE_BASE = 'https://www.highperformanceformat.com';
 
 export function validBannerKey(key) {
   return SAFE_BANNER_KEY.test(key || '') ? key : '';
@@ -43,27 +47,6 @@ export function validHttpUrl(value) {
   return '';
 }
 
-export function hasAnyAdUnit() {
-  return Boolean(
-    validBannerKey(adConfig.bannerKey) ||
-      validBannerKey(adConfig.leaderboardKey) ||
-      (validHttpUrl(adConfig.nativeScriptUrl) && adConfig.nativeContainerId),
-  );
-}
-
-export function bannerSrcDoc(key, width, height) {
-  const safeKey = validBannerKey(key);
-  if (!safeKey) return '';
-  const options = JSON.stringify({
-    key: safeKey,
-    format: 'iframe',
-    height,
-    width,
-    params: {},
-  });
-  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script type="text/javascript">atOptions = ${options};</script><script data-cfasync="false" type="text/javascript" src="https://bicea.org/22/${encodeURIComponent(safeKey)}/invoke.js"></script></body></html>`;
-}
-
 function injectScriptOnce(id, url) {
   if (!url || document.getElementById(id)) return;
   const script = document.createElement('script');
@@ -74,7 +57,7 @@ function injectScriptOnce(id, url) {
   document.body.appendChild(script);
 }
 
-/** Optional site-wide scripts (popunder/social bar are already in index.html). */
+/** Optional extra site-wide scripts (popunder/social bar are in index.html). */
 export function loadSiteAdScripts() {
   if (typeof document === 'undefined') return;
   const socialUrl = validHttpUrl(adConfig.socialBarUrl);
@@ -83,7 +66,95 @@ export function loadSiteAdScripts() {
   if (popunderUrl) injectScriptOnce('adsterra-popunder-extra', popunderUrl);
 }
 
-/** Per-page scripts should be torn down on client-side navigation. */
-export function cleanupPageAdScripts() {
-  document.querySelectorAll('[data-reelhint-page-ad]').forEach((node) => node.remove());
+/* -------------------------- iframe banners -------------------------- */
+
+function waitForAdFrame(container, timeoutMs = 9000) {
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const check = () => {
+      const frame = container.querySelector('iframe');
+      if (frame) {
+        // The loader fills the frame a moment after creating it.
+        window.setTimeout(() => resolve(Boolean(frame.isConnected)), 1200);
+        return;
+      }
+      if (Date.now() - started >= timeoutMs) {
+        resolve(false);
+        return;
+      }
+      window.setTimeout(check, 250);
+    };
+    check();
+  });
+}
+
+// The banner loader reads the global `atOptions` when its script runs, so units
+// must be injected one at a time — otherwise two banners on the same page can
+// overwrite each other's settings before the script executes.
+let bannerQueue = Promise.resolve();
+
+/**
+ * Loads a real iframe banner into `container`. Returns a cancel function that
+ * prevents a queued unit from starting if the slot unmounts first.
+ */
+export function enqueueBanner(container, key, width, height) {
+  const safeKey = validBannerKey(key);
+  if (!container || !safeKey) return () => {};
+  let cancelled = false;
+
+  bannerQueue = bannerQueue
+    .then(
+      () =>
+        new Promise((resolve) => {
+          if (cancelled || !container.isConnected) {
+            resolve();
+            return;
+          }
+
+          container.innerHTML = '';
+
+          const config = document.createElement('script');
+          config.type = 'text/javascript';
+          config.textContent = `window.atOptions = ${JSON.stringify({
+            key: safeKey,
+            format: 'iframe',
+            height,
+            width,
+            params: {},
+          })};`;
+
+          const loader = document.createElement('script');
+          loader.type = 'text/javascript';
+          loader.async = true;
+          loader.setAttribute('data-cfasync', 'false');
+          loader.setAttribute('data-reelhint-banner', safeKey);
+          loader.src = `${INVOKE_BASE}/${encodeURIComponent(safeKey)}/invoke.js`;
+
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(fallback);
+            resolve();
+          };
+          const fallback = window.setTimeout(finish, 12000);
+          loader.onload = () => {
+            waitForAdFrame(container).then(finish, finish);
+          };
+          loader.onerror = finish;
+
+          container.append(config, loader);
+        }),
+    )
+    .catch(() => {});
+
+  return () => {
+    cancelled = true;
+  };
+}
+
+/** Removes leftover banner scripts when a slot unmounts. */
+export function cleanupBanner(container) {
+  if (!container) return;
+  container.querySelectorAll('script').forEach((node) => node.remove());
 }
