@@ -125,6 +125,25 @@ main {
   margin-inline: auto;
 }
 
+/* Desktop preview stage: the full 1024px layout scaled to fit a narrow window
+   (used by the in-app side panel on desktop). */
+.desktop-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.desktop-stage-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  border: 0;
+  transform-origin: top left;
+  background: var(--bg);
+}
+
 .sr-only {
   position: absolute !important;
   width: 1px;

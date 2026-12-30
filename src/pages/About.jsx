@@ -7,6 +7,7 @@ import {
   IconInfo,
   IconSparkles,
 } from '../components/Icons.jsx';
+import PageAds from '../components/PageAds.jsx';
 import { useDocumentTitle } from '../lib/hooks.js';
 
 export default function About() {
@@ -175,6 +176,8 @@ export default function About() {
             </Link>
           </div>
         </section>
+
+        <PageAds />
       </div>
     </div>
   );

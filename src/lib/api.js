@@ -69,6 +69,93 @@ export function getUpcomingMovies(region) {
   return tmdbGet('/movie/upcoming', { region, page: 1 }, TTL.list).then((data) => data.results || []);
 }
 
+/**
+ * Upcoming theatrical releases via TMDB Discover.
+ *
+ * Filters are `primary_release_date` (when the movie first opens anywhere) so
+ * they describe the window TMDB actually filters on; `primary_release_date`
+ * sorting + `region` makes TMDB return that region's theatrical date as
+ * `release_date` whenever its release announcements include it. Results are
+ * ordered chronologically for the calendar.
+ */
+export async function getUpcomingMovieCalendar({ region, from, to, pages = 1 } = {}) {
+  const params = {
+    sort_by: 'popularity.desc',
+    with_release_type: '2|3',
+    'primary_release_date.gte': from,
+    'primary_release_date.lte': to,
+  };
+  if (region) params.region = region;
+
+  const pageNumbers = Array.from({ length: Math.max(1, pages) }, (_, index) => index + 1);
+  const responses = await Promise.all(
+    pageNumbers.map((page) => tmdbGet('/discover/movie', { ...params, page }, TTL.schedule)),
+  );
+
+  const seen = new Set();
+  const movies = [];
+  for (const response of responses) {
+    for (const movie of response.results || []) {
+      if (!movie?.id || seen.has(movie.id)) continue;
+      seen.add(movie.id);
+      movies.push(movie);
+    }
+  }
+
+  return {
+    movies: movies
+      .filter((movie) => (movie.release_date || '') >= from)
+      .sort((a, b) => (a.release_date || '').localeCompare(b.release_date || '')),
+    total: responses[0]?.total_results ?? 0,
+    pages: responses[0]?.total_pages ?? 0,
+    pool: movies.length,
+  };
+}
+
+const pad2 = (value) => String(value).padStart(2, '0');
+const toDateKey = (value) =>
+  value instanceof Date
+    ? `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(value.getDate())}`
+    : String(value).slice(0, 10);
+const monthStart = (date) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-01`;
+const monthEnd = (date) =>
+  `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate())}`;
+
+/** Formats a Date as a local YYYY-MM-DD key. */
+export function dateKey(date) {
+  return toDateKey(date);
+}
+
+/** Theatrical releases between two dates (Date or YYYY-MM-DD), sorted by date. */
+export function getMovieReleasesInRange(region, startDate, endDate, pages = 1) {
+  return getUpcomingMovieCalendar({ region, from: toDateKey(startDate), to: toDateKey(endDate), pages });
+}
+
+/**
+ * Lists theatrical releases in the calendar months starting at `fromDate`.
+ * Each month is fetched for its full range; `months` controls how many.
+ */
+export function getMovieReleasesByMonth(region, fromDate, months = 1, pages = 1) {
+  const requested = Array.from({ length: months }, (_, index) => {
+    const monthDate = new Date(fromDate.getFullYear(), fromDate.getMonth() + index, 1);
+    const lastDay = monthEnd(monthDate);
+    const start = index === 0 ? toDateKey(fromDate) : monthStart(monthDate);
+    const end = lastDay;
+    return { key: `${monthDate.getFullYear()}-${pad2(monthDate.getMonth() + 1)}`, monthDate, start, end };
+  });
+
+  return Promise.all(
+    requested.map(async (month) => {
+      const result = await getUpcomingMovieCalendar({ region, from: month.start, to: month.end, pages });
+      return {
+        ...month,
+        ...result,
+        movies: result.movies.filter((movie) => (movie.release_date || '') >= month.start),
+      };
+    }),
+  );
+}
+
 export function getPopularMovies(region) {
   return tmdbGet('/movie/popular', { region, page: 1 }, TTL.list).then((data) => data.results || []);
 }

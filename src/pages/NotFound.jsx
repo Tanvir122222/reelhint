@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { IconArrowRight, IconFilm } from '../components/Icons.jsx';
+import PageAds from '../components/PageAds.jsx';
 import { useDocumentTitle } from '../lib/hooks.js';
 
 export default function NotFound() {
@@ -31,6 +32,7 @@ export default function NotFound() {
             Open the schedule
           </Link>
         </div>
+        <PageAds />
       </div>
     </div>
   );

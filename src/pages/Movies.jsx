@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdSlot from '../components/AdSlot.jsx';
 import { MovieCard } from '../components/MediaCard.jsx';
@@ -164,9 +164,6 @@ export default function Movies() {
           ))}
         </div>
 
-        <AdSlot type="responsive" className="page-ad" />
-        <AdSlot type="direct" className="page-ad" />
-
         <section
           id="movies-panel"
           role="tabpanel"
@@ -180,14 +177,31 @@ export default function Movies() {
           ) : visibleMovies.length ? (
             <>
               <div className="card-grid">
-                {visibleMovies.map((movie) => (
-                  <MovieCard
-                    key={movie.id}
-                    movie={movie}
-                    badge={activeTab.badge}
-                    showDate={activeTab.showDate}
-                  />
+                {visibleMovies.map((movie, index) => (
+                  <Fragment key={movie.id}>
+                    <MovieCard movie={movie} badge={activeTab.badge} showDate={activeTab.showDate} />
+                    {index === 7 && (
+                      <div className="ad-grid-row">
+                        <AdSlot type="responsive" className="page-ad" />
+                      </div>
+                    )}
+                    {index === 15 && (
+                      <div className="ad-grid-row">
+                        <AdSlot type="banner" className="page-ad" />
+                      </div>
+                    )}
+                  </Fragment>
                 ))}
+                {visibleMovies.length <= 7 && (
+                  <div className="ad-grid-row">
+                    <AdSlot type="responsive" className="page-ad" />
+                  </div>
+                )}
+                {visibleMovies.length <= 15 && (
+                  <div className="ad-grid-row">
+                    <AdSlot type="banner" className="page-ad" />
+                  </div>
+                )}
               </div>
               <Note>
                 {activeTab.id === 'upcoming'
@@ -214,6 +228,16 @@ export default function Movies() {
             </EmptyState>
           )}
         </section>
+
+        {!moviesQuery.loading && !moviesQuery.error && !visibleMovies.length && (
+          <>
+            <AdSlot type="responsive" className="page-ad" />
+            <AdSlot type="banner" className="page-ad" />
+          </>
+        )}
+
+        <AdSlot type="native" className="page-ad" />
+        <AdSlot type="direct" className="page-ad" />
       </div>
     </div>
   );

@@ -337,6 +337,20 @@
   margin: 10px auto 26px;
 }
 
+/* In-feed ad row inside the movie / anime card grid: spans the full grid width
+   and sits between rows of cards instead of pushing the listing down. */
+.ad-grid-row {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ad-grid-row .page-ad {
+  margin: 4px auto 10px;
+}
+
 .ad-label {
   color: #666d82;
   font-size: 0.6rem;
@@ -449,6 +463,119 @@
     justify-content: center;
     width: 100%;
   }
+}
+
+/* ----------------------------- ad popup ----------------------------- */
+
+.ad-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 5, 10, 0.84);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: fadeIn 0.2s ease;
+}
+
+.ad-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 360px);
+  padding: 14px 18px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: #0c101b;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+}
+
+.ad-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ad-popup-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ad-popup-body .ad-banner-holder {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+}
+
+.ad-popup-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.ad-popup-loading[hidden] {
+  display: none;
+}
+
+.ad-popup-shimmer {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 200, 87, 0.18);
+  border-top-color: var(--gold);
+  animation: ad-popup-spin 0.9s linear infinite;
+}
+
+@keyframes ad-popup-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-popup-shimmer {
+    animation: none;
+  }
+}
+
+.ad-popup-continue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  color: #1b1204;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.ad-popup-continue:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
 }
 
 /* Netlify injects its "Powered by Netlify" badge as a fixed iframe at runtime;

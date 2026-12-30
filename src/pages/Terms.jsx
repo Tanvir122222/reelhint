@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import PageAds from '../components/PageAds.jsx';
 import { useDocumentTitle } from '../lib/hooks.js';
 
 const UPDATED = 'December 28, 2026';
@@ -130,6 +131,8 @@ export default function Terms() {
             </p>
           </section>
         </article>
+
+        <PageAds />
       </div>
     </div>
   );

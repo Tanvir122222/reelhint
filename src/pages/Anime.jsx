@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdSlot from '../components/AdSlot.jsx';
 import { AnimeCard } from '../components/MediaCard.jsx';
@@ -133,9 +133,6 @@ export default function Anime() {
           ))}
         </div>
 
-        <AdSlot type="responsive" className="page-ad" />
-        <AdSlot type="direct" className="page-ad" />
-
         <section
           id="anime-panel"
           role="tabpanel"
@@ -149,9 +146,31 @@ export default function Anime() {
           ) : visibleAnime.length ? (
             <>
               <div className="card-grid">
-                {visibleAnime.map((anime) => (
-                  <AnimeCard key={anime.id} anime={anime} />
+                {visibleAnime.map((anime, index) => (
+                  <Fragment key={anime.id}>
+                    <AnimeCard anime={anime} />
+                    {index === 7 && (
+                      <div className="ad-grid-row">
+                        <AdSlot type="responsive" className="page-ad" />
+                      </div>
+                    )}
+                    {index === 15 && (
+                      <div className="ad-grid-row">
+                        <AdSlot type="banner" className="page-ad" />
+                      </div>
+                    )}
+                  </Fragment>
                 ))}
+                {visibleAnime.length <= 7 && (
+                  <div className="ad-grid-row">
+                    <AdSlot type="responsive" className="page-ad" />
+                  </div>
+                )}
+                {visibleAnime.length <= 15 && (
+                  <div className="ad-grid-row">
+                    <AdSlot type="banner" className="page-ad" />
+                  </div>
+                )}
               </div>
               <Note>
                 {activeTab.id === 'upcoming'
@@ -178,6 +197,16 @@ export default function Anime() {
             </EmptyState>
           )}
         </section>
+
+        {!animeQuery.loading && !animeQuery.error && !visibleAnime.length && (
+          <>
+            <AdSlot type="responsive" className="page-ad" />
+            <AdSlot type="banner" className="page-ad" />
+          </>
+        )}
+
+        <AdSlot type="native" className="page-ad" />
+        <AdSlot type="direct" className="page-ad" />
       </div>
     </div>
   );

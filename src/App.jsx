@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import { AdPopupGate } from './components/AdInterstitial.jsx';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <RegionProvider>
       <ScrollToTop />
+      <AdPopupGate />
       <div className="app">
         <Header />
         <main id="main">

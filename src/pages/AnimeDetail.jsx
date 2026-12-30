@@ -357,7 +357,6 @@ export default function AnimeDetail() {
           <AiringSchedulePanel anime={anime} />
 
           <AdSlot type="responsive" className="detail-ad" />
-          <AdSlot type="direct" className="detail-ad" />
 
           <section className="detail-section" id="official-streaming">
             <div className="detail-section-head">
@@ -396,6 +395,8 @@ export default function AnimeDetail() {
               vary by country.
             </Note>
           </section>
+
+          <AdSlot type="native" className="detail-ad" />
 
           <section className="ratings-soon" aria-labelledby="anime-ratings-soon-title">
             <div>
@@ -440,6 +441,8 @@ export default function AnimeDetail() {
               </div>
             </section>
           )}
+
+          <AdSlot type="direct" className="detail-ad" />
         </article>
 
         <aside className="detail-aside">

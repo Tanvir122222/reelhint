@@ -83,7 +83,7 @@ function SearchDiscovery({ onPick }) {
       </section>
 
       <AdSlot type="responsive" className="search-ad" />
-      <AdSlot type="direct" className="search-ad" />
+      <AdSlot type="native" className="search-ad" />
 
       <section className="search-section" aria-labelledby="search-trending-anime">
         <div className="section-head">
@@ -106,6 +106,9 @@ function SearchDiscovery({ onPick }) {
           </div>
         )}
       </section>
+
+      <AdSlot type="banner" className="search-ad" />
+      <AdSlot type="direct" className="search-ad" />
     </div>
   );
 }
@@ -200,7 +203,7 @@ export default function Search() {
             </section>
 
             <AdSlot type="responsive" className="search-ad" />
-      <AdSlot type="direct" className="search-ad" />
+            <AdSlot type="native" className="search-ad" />
 
             <section className="search-section" aria-labelledby="anime-results-title">
               <div className="section-head">
@@ -233,6 +236,9 @@ export default function Search() {
                 />
               )}
             </section>
+
+            <AdSlot type="banner" className="search-ad" />
+            <AdSlot type="direct" className="search-ad" />
           </div>
         )}
       </div>

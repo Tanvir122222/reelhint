@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IconCheck, IconMail } from '../components/Icons.jsx';
+import PageAds from '../components/PageAds.jsx';
 import { useDocumentTitle } from '../lib/hooks.js';
 
 const IS_DEV = import.meta.env.DEV;
@@ -221,6 +222,8 @@ export default function Contact() {
             </div>
           </aside>
         </div>
+
+        <PageAds />
       </div>
     </div>
   );

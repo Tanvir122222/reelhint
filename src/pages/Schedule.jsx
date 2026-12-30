@@ -189,6 +189,8 @@ function AnimeScheduleView() {
       )}
 
       <AdSlot type="responsive" className="schedule-ad" />
+      <AdSlot type="banner" className="schedule-ad" />
+      <AdSlot type="native" className="schedule-ad" />
       <AdSlot type="direct" className="schedule-ad" />
 
       <Note>
@@ -322,6 +324,8 @@ function MovieScheduleView() {
       </div>
 
       <AdSlot type="responsive" className="schedule-ad" />
+      <AdSlot type="banner" className="schedule-ad" />
+      <AdSlot type="native" className="schedule-ad" />
       <AdSlot type="direct" className="schedule-ad" />
 
       <div className="schedule-subsection">

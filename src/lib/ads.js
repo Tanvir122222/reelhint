@@ -74,8 +74,10 @@ function waitForAdFrame(container, timeoutMs = 9000) {
     const check = () => {
       const frame = container.querySelector('iframe');
       if (frame) {
-        // The loader fills the frame a moment after creating it.
-        window.setTimeout(() => resolve(Boolean(frame.isConnected)), 1200);
+        // The loader has already executed and created its frame; let the next
+        // queued unit start shortly after so multiple banners on a page don't
+        // hold each other up (the frame fills its creative independently).
+        window.setTimeout(() => resolve(Boolean(frame.isConnected)), 350);
         return;
       }
       if (Date.now() - started >= timeoutMs) {
@@ -96,8 +98,10 @@ let bannerQueue = Promise.resolve();
 /**
  * Loads a real iframe banner into `container`. Returns a cancel function that
  * prevents a queued unit from starting if the slot unmounts first.
+ * `onResult(found)` is called once the unit either rendered a frame or failed
+ * (for example when an ad blocker stops the loader) so overlays can bail out.
  */
-export function enqueueBanner(container, key, width, height) {
+export function enqueueBanner(container, key, width, height, onResult) {
   const safeKey = validBannerKey(key);
   if (!container || !safeKey) return () => {};
   let cancelled = false;
@@ -131,17 +135,18 @@ export function enqueueBanner(container, key, width, height) {
           loader.src = `${INVOKE_BASE}/${encodeURIComponent(safeKey)}`;
 
           let settled = false;
-          const finish = () => {
+          const finish = (found = false) => {
             if (settled) return;
             settled = true;
             window.clearTimeout(fallback);
+            if (typeof onResult === 'function') onResult(Boolean(found));
             resolve();
           };
-          const fallback = window.setTimeout(finish, 12000);
+          const fallback = window.setTimeout(() => finish(false), 12000);
           loader.onload = () => {
-            waitForAdFrame(container).then(finish, finish);
+            waitForAdFrame(container).then((found) => finish(found), () => finish(false));
           };
-          loader.onerror = finish;
+          loader.onerror = () => finish(false);
 
           container.append(config, loader);
         }),

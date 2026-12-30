@@ -161,6 +161,8 @@ export default function Home() {
 
         <AiringNextRail query={nextEpisodes} />
 
+        <AdSlot type="banner" className="home-ad" />
+
         <Rail
           eyebrow="Mark your calendar"
           title="Coming soon to theatres"
@@ -187,7 +189,6 @@ export default function Home() {
         </Rail>
 
         <AdSlot type="native" className="home-ad" />
-        <AdSlot type="direct" className="home-ad" />
 
         <Rail
           eyebrow="Fan favourites"
@@ -233,6 +234,8 @@ export default function Home() {
             </div>
           )}
         </Rail>
+
+        <AdSlot type="direct" className="home-ad" />
 
         <section className="roadmap-banner" aria-labelledby="roadmap-title">
           <div className="roadmap-copy">
